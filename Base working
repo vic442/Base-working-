@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/access/Ownable.sol";
+
+/**
+ * @title TheFirstWorking
+ * @dev A pioneer utility contract to record first-ever operations on Base.
+ */
+contract BaseWorking is Ownable {
+    uint256 public totalTasksCompleted;
+    
+    struct WorkLog {
+        string taskName;
+        uint256 timestamp;
+        address worker;
+    }
+
+    mapping(uint256 => WorkLog) public workHistory;
+
+    event TaskLogged(uint256 indexed taskId, string taskName, address indexed worker);
+
+    constructor() Ownable(msg.sender) {}
+
+    /**
+     * @notice Records a new piece of "working" history on Base.
+     */
+    function logWorkingTask(string calldata _taskName) external {
+        uint256 taskId = totalTasksCompleted++;
+        
+        workHistory[taskId] = WorkLog({
+            taskName: _taskName,
+            timestamp: block.timestamp,
+            worker: msg.sender
+        });
+
+        emit TaskLogged(taskId, _taskName, msg.sender);
+    }
+
+    /**
+     * @dev A simple function to prove the contract is "working" and active.
+     */
+    function ping() external pure returns (string memory) {
+        return "Base is Working.";
+    }
+}
